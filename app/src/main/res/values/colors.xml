@@ -1,7 +1,10 @@
 <resources>
     <!-- Match the page background token in web/index.html so there is no flash before the page paints. -->
     <color name="page_bg">#F0F1F3</color>
-    <color name="icon_bg">#E5533D</color>
+    <!-- The wine ground of the launcher icon, and of its circle on the launch screen. -->
+    <color name="icon_bg">#3E1319</color>
+    <!-- The coral that tints a notification's small icon and app name. It was the icon's ground once. -->
+    <color name="notify_tint">#E5533D</color>
     <color name="widget_bg">#FFFFFF</color>
     <color name="widget_ink">#17181B</color>
     <color name="widget_muted">#5F6168</color>

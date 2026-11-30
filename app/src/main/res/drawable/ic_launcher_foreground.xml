@@ -1,16 +1,89 @@
-<!-- A bell with a tick cut out of it. -->
+<!-- A hand bell mid swing, two ring lines round its struck shoulder and a soft shadow on the floor.
+     The wine ground is the background layer (@color/icon_bg). The 1024 unit drawing sits over the
+     middle 72dp, all a mask ever shows, so nothing of it is outside the 66dp safe circle. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:translateY="-3">
-        <path
-            android:pathData="M54,28C42,28 35,37 35,49V62L29.5,71C28.5,72.7 29.7,75 31.7,75H76.3C78.3,75 79.5,72.7 78.5,71L73,62V49C73,37 66,28 54,28ZM42.17,55.33L49.17,62.33A3.3,3.3 0 0 0 54.03,62.11L66.53,47.11A3.3,3.3 0 0 0 61.47,42.89L51.28,55.12L46.83,50.67A3.3,3.3 0 0 0 42.17,55.33Z"
-            android:fillColor="#FFFFFF"
-            android:fillType="evenOdd" />
-        <path
-            android:pathData="M46,79.5a8,8 0 0 0 16,0Z"
-            android:fillColor="#FFFFFF" />
+    <group
+        android:translateX="18"
+        android:translateY="18"
+        android:scaleX="0.0703125"
+        android:scaleY="0.0703125">
+        <!-- The soft shadow on the floor. A vector cannot blur, so it is a round fade pressed flat. -->
+        <group
+            android:translateX="500"
+            android:translateY="868"
+            android:scaleY="0.1711">
+            <path android:pathData="M-380 0 A380 380 0 1 0 380 0 A380 380 0 1 0 -380 0 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="radial"
+                        android:centerX="0"
+                        android:centerY="0"
+                        android:gradientRadius="380">
+                        <item android:offset="0" android:color="#4F000000" />
+                        <item android:offset="0.15" android:color="#4B000000" />
+                        <item android:offset="0.3" android:color="#41000000" />
+                        <item android:offset="0.45" android:color="#33000000" />
+                        <item android:offset="0.58" android:color="#22000000" />
+                        <item android:offset="0.7" android:color="#10000000" />
+                        <item android:offset="0.8" android:color="#07000000" />
+                        <item android:offset="0.9" android:color="#03000000" />
+                        <item android:offset="1" android:color="#00000000" />
+                    </gradient>
+                </aapt:attr>
+            </path>
+        </group>
+        <group
+            android:translateX="470"
+            android:translateY="610"
+            android:rotation="-24"
+            android:scaleX="1.14"
+            android:scaleY="1.14">
+            <!-- Ring lines round the struck shoulder -->
+            <path
+                android:pathData="M133.8 -179.2 A186 186 0 0 1 183.2 -17.7"
+                android:strokeColor="#ECECEE"
+                android:strokeWidth="17"
+                android:strokeLineCap="round"
+                android:strokeAlpha="0.55" />
+            <path
+                android:pathData="M192.5 -189.9 A238 238 0 0 1 237.9 -41.7"
+                android:strokeColor="#ECECEE"
+                android:strokeWidth="17"
+                android:strokeLineCap="round"
+                android:strokeAlpha="0.26" />
+            <!-- Handle, and its shaded side -->
+            <path
+                android:pathData="M-31 -399 A31 31 0 0 1 31 -399 V-180 H-31 Z"
+                android:fillColor="#F3C9A8" />
+            <path
+                android:pathData="M2 -400 H31 V-180 H2 Z"
+                android:fillColor="#DDAE8B" />
+            <!-- Bell, its shaded side, and the mouth -->
+            <path
+                android:pathData="M-122 -84 C-122 -152 -68 -204 0 -204 C68 -204 122 -152 122 -84 C122 24 152 98 222 178 A222 44 0 0 1 -222 178 C-152 98 -122 24 -122 -84 Z"
+                android:fillColor="#FF6A48" />
+            <path
+                android:pathData="M34 -199.47 C85.15 -185.43 122 -140.17 122 -84 C122 24 152 98 222 178 L34 178 Z"
+                android:fillColor="#DE4D2E" />
+            <path
+                android:pathData="M-222 178 A222 44 0 1 0 222 178 A222 44 0 1 0 -222 178 Z"
+                android:fillColor="#A5321C" />
+            <!-- Clapper -->
+            <group
+                android:translateX="58"
+                android:translateY="214">
+                <path
+                    android:pathData="M-58 0 A58 58 0 1 0 58 0 A58 58 0 1 0 -58 0 Z"
+                    android:fillColor="#ECECEE" />
+                <path
+                    android:pathData="M50.47 -28.59 A58 58 0 0 1 -24.47 52.59 A58 58 0 0 1 50.47 -28.59 Z"
+                    android:fillColor="#D2D2D6" />
+            </group>
+        </group>
     </group>
 </vector>

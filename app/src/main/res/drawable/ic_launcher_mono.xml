@@ -1,16 +1,41 @@
-<!-- A bell with a tick cut out of it. In one colour, for themed icons. -->
+<!-- The launcher's hand bell in one colour, for themed icons. The clapper sits in a bite out of the
+     rim so it still reads, and the outer ring line is fainter. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:translateY="-3">
-        <path
-            android:pathData="M54,28C42,28 35,37 35,49V62L29.5,71C28.5,72.7 29.7,75 31.7,75H76.3C78.3,75 79.5,72.7 78.5,71L73,62V49C73,37 66,28 54,28ZM42.17,55.33L49.17,62.33A3.3,3.3 0 0 0 54.03,62.11L66.53,47.11A3.3,3.3 0 0 0 61.47,42.89L51.28,55.12L46.83,50.67A3.3,3.3 0 0 0 42.17,55.33Z"
-            android:fillColor="#FFFFFF"
-            android:fillType="evenOdd" />
-        <path
-            android:pathData="M46,79.5a8,8 0 0 0 16,0Z"
-            android:fillColor="#FFFFFF" />
+    <group
+        android:translateX="18"
+        android:translateY="18"
+        android:scaleX="0.0703125"
+        android:scaleY="0.0703125">
+        <group
+            android:translateX="470"
+            android:translateY="610"
+            android:rotation="-24"
+            android:scaleX="1.14"
+            android:scaleY="1.14">
+            <path
+                android:pathData="M136.7 -182.0 A190 190 0 0 1 187.1 -17.0"
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="24"
+                android:strokeLineCap="round" />
+            <path
+                android:pathData="M199.0 -194.6 A246 246 0 0 1 245.9 -41.4"
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="24"
+                android:strokeLineCap="round"
+                android:strokeAlpha="0.5" />
+            <path
+                android:pathData="M-31 -399 A31 31 0 0 1 31 -399 V-180 H-31 Z"
+                android:fillColor="#FFFFFF" />
+            <path
+                android:pathData="M-122 -84 C-122 -152 -68 -204 0 -204 C68 -204 122 -152 122 -84 C122 24 152 98 222 178 A222 44 0 0 1 149.93 210.45 A92 92 0 1 0 -33.69 221.49 A222 44 0 0 1 -222 178 C-152 98 -122 24 -122 -84 Z"
+                android:fillColor="#FFFFFF" />
+            <path
+                android:pathData="M0 214 A58 58 0 1 0 116 214 A58 58 0 1 0 0 214 Z"
+                android:fillColor="#FFFFFF" />
+        </group>
     </group>
 </vector>
