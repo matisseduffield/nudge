@@ -112,21 +112,14 @@
   // Under a heading that already says the day, the row leaves it out.
   function subline(t, showList = true, headed = null) {
     const sub = el('div', 'sub');
-    const day = L.iso(now());
-    if (t.due) {
-      const when = [t.due === headed ? '' : L.dayText(t.due, now()), L.timeText(t.time, state.prefs.use24)].filter(Boolean).join(', ');
-      if (when) sub.append(el('span', !t.done && t.due < day ? 'late' : '', when));
-    }
     if (t.repeat) { const s = el('span'); s.innerHTML = ICON.repeat; s.append(L.repeatText(t.repeat)); sub.append(s); }
-    if (rings(t)) {
+    // A plain reminder is a bell by the time; only the louder kinds are said in words.
+    if (rings(t) && (t.nag/* ios:cut */ || t.loud/* ios:end */)) {
       const s = el('span'/* ios:cut */, t.loud ? 'loud' : ''/* ios:end */);
-      s.innerHTML = ICON.bell;
       /* ios:cut */
       if (t.loud) s.append('Rings like a call'); else
       /* ios:end */
-      if (t.nag) s.append('Keeps nudging');
-      else if (t.reminders.length > 1) s.append(String(t.reminders.length), el('span', 'vh', 'reminders'));
-      else s.append(el('span', 'vh', 'Reminder'));
+      s.append('Keeps nudging');
       sub.append(s);
     }
     if (t.subs.length) sub.append(el('span', '', `${t.subs.filter(x => x.done).length}/${t.subs.length}`));
@@ -135,6 +128,11 @@
     return sub;
   }
 
+  // A day in a few letters, for the column at the right: Today, Tomorrow, Fri, 15 Dec.
+  function shortDay(day) {
+    const text = L.dayText(day, now());
+    return /^[A-Z][a-z]+day$/.test(text) && !['Today', 'Yesterday'].includes(text) ? text.slice(0, 3) : text;
+  }
   function row(t, showList = true, sortable = false, headed = null) {
     const r = el('div', `${t.done ? 'task done' : 'task'}${sortable ? ' sortable' : ''}`);
     r.dataset.id = t.id;
@@ -149,6 +147,19 @@
     main.append(el('b', '', t.title));
     const sub = subline(t, showList, headed);
     if (sub.childElementCount) main.append(sub);
+    // When it's due sits at the right, lined up down the list. Under a heading that already says the day, only the time.
+    const date = t.due && t.due !== headed ? shortDay(t.due) : '';
+    const time = t.due ? L.timeText(t.time, state.prefs.use24) : '';
+    const bell = rings(t);
+    if (date || time || bell) {
+      const w = el('span', `when${t.due && !t.done && t.due < L.iso(now()) ? ' late' : ''}`);
+      if (date) w.append(el('span', '', date));
+      const last = el('span');
+      if (bell) { last.innerHTML = ICON.bell; last.append(el('span', 'vh', t.reminders.length > 1 ? `${t.reminders.length} reminders` : 'Reminder')); }
+      if (time) last.append(time);
+      if (last.childNodes.length) w.append(last);
+      main.append(w);
+    }
     r.append(tick, main);
     if (sortable) {
       const grip = el('button', 'grip');
