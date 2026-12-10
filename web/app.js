@@ -198,7 +198,7 @@
     name.setAttribute('aria-label', `${n} ${label}`);
     words.append(name);
     if (sub) words.append(el('span', 'hero-sub', sub));
-    h.append(big, words);
+    h.append(words, big);
     return h;
   }
   const minutes = time => { const [h, m] = time.split(':').map(Number); return h * 60 + m; };
@@ -239,8 +239,8 @@
     const next = today.filter(t => t.time && minutes(t.time) >= nowMin).sort((a, b) => minutes(a.time) - minutes(b.time))[0];
     const sub = [done.length ? `${done.length} done` : '', next ? `next ${L.timeText(next.time, state.prefs.use24)}` : '', overdue.length ? `${overdue.length} overdue` : ''].filter(Boolean).join(' \u00b7 ');
     const box = el('div', 'top-figure');
-    if (left || !done.length) box.append(hero(left, left ? 'to do today' : 'due today', sub, left ? '' : 'calm'));
-    else box.append(hero(done.length, 'done today', 'All clear', 'clear'));
+    if (left || !done.length) box.append(hero(left, left ? 'Left today' : 'Nothing due today', sub, left ? '' : 'calm'));
+    else box.append(hero(done.length, 'Done today', 'All clear', 'clear'));
     const onDay = [...today, ...done.filter(t => t.due === day)];
     if (onDay.some(t => t.time)) box.append(dayLine(onDay));
     else if (left + done.length) {
@@ -311,7 +311,7 @@
     const total = week.reduce((a, d) => a + d.n, 0);
     const later = days.filter(d => d.date > L.addDays(first, 6)).reduce((a, d) => a + d.tasks.length, 0);
     const box = el('div', 'top-figure');
-    box.append(hero(total, 'due this week', [later ? `${later} later` : '', someday.length ? `${someday.length} with no date` : ''].filter(Boolean).join(' \u00b7 '), total ? '' : 'calm'));
+    box.append(hero(total, 'Due this week', [later ? `${later} later` : '', someday.length ? `${someday.length} with no date` : ''].filter(Boolean).join(' \u00b7 '), total ? '' : 'calm'));
     const chart = el('div', 'bars');
     for (const [i, d] of week.entries()) {
       const at = new Date(d.date + 'T12:00');
@@ -354,11 +354,7 @@
     add.innerHTML = '<span class="tile-top"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></span>';
     add.append(el('span', 'tile-k', 'New list'));
     box.append(line(null, 'Inbox', 'var(--line-strong)'), ...state.lists.map(l => line(l.id, l.name, l.colour)), add);
-    const open = state.tasks.filter(L.isOpen).length;
-    const lists = state.lists.length;
-    const top = el('div', 'top-figure');
-    top.append(hero(open, open === 1 ? 'task to do' : 'tasks to do', `in ${lists + 1} ${lists ? 'lists' : 'list'}`, open ? '' : 'calm'));
-    return [top, box];
+    return [box];
   }
 
   function render() {
@@ -553,21 +549,6 @@
     $('listForm').hidden = !listEditing;
     if (listEditing) drawSwatches(list.colour);
     const out = [];
-    // The list's figure: what's left, and a bar in its colour that fills as it gets done.
-    if (!listEditing && open.length) {
-      const top = el('div', 'top-figure');
-      top.append(hero(open.length, 'to do', done.length ? `${done.length} done` : ''));
-      if (done.length) {
-        const bar = el('div', 'bar');
-        bar.setAttribute('aria-hidden', 'true');
-        const fill = el('i');
-        fill.style.width = `${(done.length / mine.length) * 100}%`;
-        if (list) fill.style.background = list.colour;
-        bar.append(fill);
-        top.append(bar);
-      }
-      out.push(top);
-    }
     out.push(open.length ? taskList(open, false, listEditing) : blank(done.length ? 'All done' : `Nothing in ${list ? list.name : "this list"} yet`, list && list.colour));
     if (done.length) {
       out.push(folded('Completed', done.length, showDone, 'doneToggle', 'completed tasks', [action('Clear', 'clearDone', 'Clear completed tasks')]));

@@ -205,13 +205,13 @@ button.tick { align-self: stretch; display: grid; place-items: center; width: 56
 
 /* ---- the top of each tab: one big figure in the serif, a line on what it means, and a picture of it ---- */
 .top-figure { margin: 18px 0 6px; }
-.hero { display: flex; align-items: center; gap: 16px; }
-.big { flex: none; min-width: .6em; font-family: var(--serif); font-size: 4.25rem; font-weight: 400; line-height: 1; letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.big { flex: none; font-family: var(--serif); font-size: 3.6rem; font-weight: 400; line-height: 1; letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums; }
 .hero.calm .big { color: var(--faint); }
 .hero.clear .big { color: var(--pos); }
-.hero-words { display: flex; flex-direction: column; min-width: 0; }
-.hero-k { font-size: 1.2rem; line-height: 1.3; }
-.hero-sub { font-size: .95rem; line-height: 1.4; color: var(--muted); }
+.hero-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hero-k { font-size: 1.3rem; font-weight: 500; line-height: 1.25; letter-spacing: -.01em; }
+.hero-sub { font-size: 1rem; line-height: 1.4; color: var(--muted); }
 /* Today with times: the day as a line, a mark for each task, now as a short upright. */
 .line { margin-top: 22px; }
 .line-track { position: relative; height: 14px; }
@@ -262,7 +262,7 @@ button.tick { align-self: stretch; display: grid; place-items: center; width: 56
 button.bd:active { background: var(--key); }
 
 /* ---- lists: a tile each, its name as the label and its count large under it ---- */
-.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; margin-top: 18px; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; margin-top: 14px; }
 .tile { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "dot name" "n n"; align-content: space-between; align-items: start; gap: 14px 9px; min-height: 112px; padding: 18px 20px 16px; background: var(--surface); border: 0; border-radius: 22px; text-align: left; }
 .tile:active { background: var(--key-down); }
 @media (hover: hover) { .tile:hover { background: var(--key-hi); } .tile:active { background: var(--key-down); } }
