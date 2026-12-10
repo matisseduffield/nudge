@@ -186,25 +186,73 @@
 
   // ---- the three tabs ----
   let showDoneToday = false;
-  // The day, and how far through it you are.
-  function dayHead(left, done) {
-    const h = el('div', 'day');
-    const words = el('div');
-    const name = el('span', 'day-name', new Intl.DateTimeFormat('en-AU', { weekday: 'long' }).format(now()));
+  // The top of a tab: one big figure, and a line on what it means.
+  function hero(n, label, sub, cls = '') {
+    const h = el('div', `hero ${cls}`);
+    const big = el('b', 'big', String(n));
+    big.setAttribute('aria-hidden', 'true');
+    const words = el('div', 'hero-words');
+    const name = el('span', 'hero-k', label);
     name.setAttribute('role', 'heading');
     name.setAttribute('aria-level', '2');
-    const all = left + done;
-    words.append(name, el('p', 'day-sub', [new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'long' }).format(now()), !all ? '' : left ? `${left} to do` : 'All done'].filter(Boolean).join(' \u00b7 ')));
-    h.append(words);
-    if (all) {
-      const ring = el('div', left ? 'ring' : 'ring full');
-      ring.setAttribute('role', 'img');
-      ring.setAttribute('aria-label', `${done} of ${all} done today`);
-      const C = 2 * Math.PI * 23;
-      ring.innerHTML = `<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="23"/><circle class="arc" cx="28" cy="28" r="23" stroke-dasharray="${(C * done / all).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 28 28)"/></svg><span aria-hidden="true">${left ? left : ICON.tick}</span>`;
-      h.append(ring);
-    }
+    name.setAttribute('aria-label', `${n} ${label}`);
+    words.append(name);
+    if (sub) words.append(el('span', 'hero-sub', sub));
+    h.append(big, words);
     return h;
+  }
+  const minutes = time => { const [h, m] = time.split(':').map(Number); return h * 60 + m; };
+  // Today's timed tasks along the day: a mark for each, filled once done, red once its time has gone,
+  // and a line for now. It runs 6am to midnight, or wider for a task outside that.
+  function dayLine(tasks) {
+    const at = now(), nowMin = at.getHours() * 60 + at.getMinutes();
+    const timed = tasks.filter(t => t.time);
+    const times = timed.map(t => minutes(t.time));
+    const from = Math.min(360, ...times.map(m => Math.floor(m / 60) * 60)), to = Math.max(1440, ...times.map(m => Math.ceil((m + 1) / 60) * 60));
+    const x = m => `${(((m - from) / (to - from)) * 100).toFixed(2)}%`;
+    const box = el('div', 'line');
+    box.setAttribute('aria-hidden', 'true');
+    const track = el('div', 'line-track');
+    const past = el('i', 'line-past');
+    past.style.width = x(Math.max(from, Math.min(to, nowMin)));
+    track.append(past);
+    for (const t of timed.sort((a, b) => minutes(a.time) - minutes(b.time))) {
+      const m = el('i', `mark${t.done ? ' done' : minutes(t.time) < nowMin ? ' late' : ''}`);
+      m.style.left = x(minutes(t.time));
+      track.append(m);
+    }
+    if (nowMin >= from && nowMin <= to) { const n = el('i', 'line-now'); n.style.left = x(nowMin); track.append(n); }
+    const scale = el('div', 'line-scale');
+    for (let m = from; m <= to; m += (to - from) / 3) {
+      const h = Math.round(m / 60) % 24;
+      const s = el('span', '', state.prefs.use24 ? `${String(h).padStart(2, '0')}:00` : `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`);
+      s.style.left = x(m);
+      scale.append(s);
+    }
+    box.append(track, scale);
+    return box;
+  }
+  // Today's figure: what's left, what's done, and what's next.
+  function todayHead(overdue, today, done) {
+    const left = overdue.length + today.length;
+    const day = L.iso(now()), nowMin = now().getHours() * 60 + now().getMinutes();
+    const next = today.filter(t => t.time && minutes(t.time) >= nowMin).sort((a, b) => minutes(a.time) - minutes(b.time))[0];
+    const sub = [done.length ? `${done.length} done` : '', next ? `next ${L.timeText(next.time, state.prefs.use24)}` : '', overdue.length ? `${overdue.length} overdue` : ''].filter(Boolean).join(' \u00b7 ');
+    const box = el('div', 'top-figure');
+    if (left || !done.length) box.append(hero(left, left ? 'to do today' : 'due today', sub, left ? '' : 'calm'));
+    else box.append(hero(done.length, 'done today', 'All clear', 'clear'));
+    const onDay = [...today, ...done.filter(t => t.due === day)];
+    if (onDay.some(t => t.time)) box.append(dayLine(onDay));
+    else if (left + done.length) {
+      // No times today: a bar that fills as the day's tasks get done.
+      const bar = el('div', 'bar');
+      bar.setAttribute('aria-hidden', 'true');
+      const fill = el('i');
+      fill.style.width = `${(done.length / (left + done.length)) * 100}%`;
+      bar.append(fill);
+      box.append(bar);
+    }
+    return box;
   }
   // First run: what you type, and the task it turns into.
   function howTo() {
@@ -228,7 +276,9 @@
   }
   function renderToday() {
     const { overdue, today } = L.today(state.tasks, now());
-    const out = [dayHead(overdue.length + today.length, L.doneToday(state.tasks, now()).length)];
+    // First run: what to type, and nothing else.
+    if (!state.tasks.some(t => !t.deleted)) return [howTo()];
+    const out = [todayHead(overdue, today, L.doneToday(state.tasks, now()))];
     if (overdue.length) {
       const movable = overdue.some(t => L.canMove(t, now()));
       out.push(head('Overdue', [movable && action('Move to today', 'moveOverdue', 'Move overdue tasks to today')], 'late'), taskList(overdue));
@@ -240,9 +290,7 @@
     if (out.length === 1) {
       // Nothing for today: the next things due, so the day isn't a blank page.
       const next = L.upcoming(state.tasks, now()).days.flatMap(d => d.tasks).slice(0, 3);
-      if (!state.tasks.some(t => !t.deleted)) out.push(howTo());
-      else if (next.length && !done.length) out.push(head('Next up'), taskList(next));
-      else if (!done.length) out.push(blank('Nothing due today'));
+      if (next.length && !done.length) out.push(head('Next up'), taskList(next));
     }
     if (done.length) {
       out.push(folded('Done today', done.length, showDoneToday, 'doneToday', 'tasks done today'));
@@ -252,20 +300,33 @@
   }
   function renderUpcoming() {
     const { days, someday } = L.upcoming(state.tasks, now());
-    // The week ahead: a dot under a day with something due, and a tap goes to it.
-    const week = el('div', 'week');
+    // The week ahead as bars, one a day, and a tap goes to that day.
     const due = new Map(days.map(d => [d.date, d.tasks.length]));
     const first = L.iso(now());
-    for (let i = 0; i < 7; i++) {
-      const date = L.addDays(first, i), n = due.get(date) || 0;
-      const at = new Date(date + 'T12:00');
-      const c = el(n ? 'button' : 'div', `wd${i ? '' : ' now'}${n ? ' has' : ''}`);
-      if (n) { c.type = 'button'; c.dataset.day = date; c.setAttribute('aria-label', `${L.dayText(date, now())}, ${n} due`); }
+    // Today's bar is what's left of today (with any overdue), and takes you to Today.
+    const { overdue, today } = L.today(state.tasks, now());
+    due.set(first, overdue.length + today.length);
+    const week = [...Array(7)].map((_, i) => { const date = L.addDays(first, i); return { date, n: due.get(date) || 0 }; });
+    const most = Math.max(1, ...week.map(d => d.n));
+    const total = week.reduce((a, d) => a + d.n, 0);
+    const later = days.filter(d => d.date > L.addDays(first, 6)).reduce((a, d) => a + d.tasks.length, 0);
+    const box = el('div', 'top-figure');
+    box.append(hero(total, 'due this week', [later ? `${later} later` : '', someday.length ? `${someday.length} with no date` : ''].filter(Boolean).join(' \u00b7 '), total ? '' : 'calm'));
+    const chart = el('div', 'bars');
+    for (const [i, d] of week.entries()) {
+      const at = new Date(d.date + 'T12:00');
+      const c = el(d.n ? 'button' : 'div', `bd${i ? '' : ' now'}${d.n ? ' has' : ''}`);
+      if (d.n) { c.type = 'button'; c.dataset[i ? 'day' : 'tab'] = i ? d.date : 'today'; c.setAttribute('aria-label', `${L.dayText(d.date, now())}, ${d.n} due`); }
       else c.setAttribute('aria-hidden', 'true');
-      c.append(el('span', '', new Intl.DateTimeFormat('en-AU', { weekday: 'narrow' }).format(at)), el('b', '', String(at.getDate())), el('i'));
-      week.append(c);
+      const col = el('span', 'bd-col');
+      const bar = el('i');
+      bar.style.height = d.n ? `${Math.max(14, (d.n / most) * 100)}%` : '';
+      col.append(el('small', '', d.n ? String(d.n) : ''), bar);
+      c.append(col, el('span', 'bd-day', new Intl.DateTimeFormat('en-AU', { weekday: 'narrow' }).format(at)), el('b', '', String(at.getDate())));
+      chart.append(c);
     }
-    const out = [week];
+    box.append(chart);
+    const out = [box];
     for (const d of days) { const h = head(L.dayText(d.date, now())); h.dataset.at = d.date; out.push(h, taskList(d.tasks, true, false, d.date)); }
     if (someday.length) out.push(head('No date'), taskList(someday));
     if (out.length === 1) out.push(blank('Nothing coming up'));
@@ -293,38 +354,33 @@
     add.innerHTML = '<span class="tile-top"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></span>';
     add.append(el('span', 'tile-k', 'New list'));
     box.append(line(null, 'Inbox', 'var(--line-strong)'), ...state.lists.map(l => line(l.id, l.name, l.colour)), add);
-    return [box];
+    const open = state.tasks.filter(L.isOpen).length;
+    const lists = state.lists.length;
+    const top = el('div', 'top-figure');
+    top.append(hero(open, open === 1 ? 'task to do' : 'tasks to do', `in ${lists + 1} ${lists ? 'lists' : 'list'}`, open ? '' : 'calm'));
+    return [top, box];
   }
 
   function render() {
-    for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
-    // Overdue has its own heading, so this always says the day.
-    $('meta').textContent = new Intl.DateTimeFormat('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).format(now());
-    fitMeta();
+    for (const b of document.querySelectorAll('#tabbar [data-tab]')) { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+    $('meta').textContent = new Intl.DateTimeFormat('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }).format(now());
     belled = bells();
     $('view').replaceChildren(...{ today: renderToday, upcoming: renderUpcoming, lists: renderLists }[tab]());
     if ($('listPage').open) renderListPage();
     if ($('findPage').open) renderFind();
   }
 
-  // With large text the date can't fit beside the tabs. Cut to "M…" it says nothing, so it goes.
-  function fitMeta() {
-    const m = $('meta');
-    m.hidden = false;
-    // Today says the day itself, in full.
-    m.hidden = tab === 'today' || m.scrollWidth > m.clientWidth + 1;
-  }
-  window.addEventListener('resize', fitMeta);
-  document.fonts?.ready.then(fitMeta);
-
-  document.querySelector('.tabs').addEventListener('click', e => {
+  function goTab(e) {
     const b = e.target.closest('[data-tab]');
     if (!b) return;
+    const same = tab === b.dataset.tab;
     tab = b.dataset.tab;
     write('tab', tab);
-    render();
-    $('view').scrollTop = 0;
-  });
+    if (!same) render();
+    $('view').scrollTo({ top: 0, behavior: same ? 'smooth' : 'instant' });
+  }
+  $('tabbar').addEventListener('click', goTab);
+  $('view').addEventListener('click', goTab);
 
   // Drawing again replaces the rows, and focus goes with them. It comes back to the
   // row, or the one that took its place, and only if it was on a row to begin with.
@@ -441,6 +497,33 @@
     const here = tab === 'lists' || (tab === 'today' ? t.due && t.due <= L.iso(now()) : !t.due || t.due > L.iso(now()));
     if (!here) say(t.due ? `Added for ${L.dayText(t.due, now())}` : 'Added with no date');
   });
+  // The + opens the box in place of the tab bar. It stays for the next task, and goes when you
+  // leave it (a half-typed one is kept for next time), or with Back or Escape.
+  const adding = () => !$('quick').hidden;
+  function openAdd() {
+    $('quick').hidden = false;
+    $('tabbar').hidden = true;
+    $('addBtn').setAttribute('aria-expanded', 'true');
+    $('quickBox').focus();
+    /* ios:cut */
+    tellBack();
+    /* ios:end */
+  }
+  function closeAdd() {
+    if (!adding()) return;
+    $('quick').hidden = true;
+    $('tabbar').hidden = false;
+    $('addBtn').setAttribute('aria-expanded', 'false');
+    if ($('quick').contains(document.activeElement)) document.activeElement.blur();
+    /* ios:cut */
+    tellBack();
+    /* ios:end */
+  }
+  $('addBtn').addEventListener('click', openAdd);
+  // The add button keeps the focus in the box, so the keyboard stays up between tasks.
+  $('quick').querySelector('.add').addEventListener('pointerdown', e => e.preventDefault());
+  $('quickBox').addEventListener('blur', () => setTimeout(() => { if (!$('quick').contains(document.activeElement)) closeAdd(); }, 0));
+  $('quickBox').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeAdd(); } });
 
   // ---- one list ----
   // Edit mode brings the name, the colours, Delete and the drag handles.
@@ -1081,13 +1164,14 @@
   window.nudgeBack = () => {
     // An open drop-down goes first.
     if (pickOpen()) { closePick(); return true; }
+    if (adding() && !openDialog()) { closeAdd(); return true; }
     const d = openDialog();
     if (d) { d.close(); return true; }
     return false;
   };
   /* ios:cut */
   // The Android app is told when its Back button has something to close.
-  function tellBack() { toApp({ type: 'back', enabled: pickOpen() || !!openDialog() }); }
+  function tellBack() { toApp({ type: 'back', enabled: pickOpen() || !!openDialog() || adding() }); }
   /* ios:end */
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => { /* ios:cut */tellBack(); /* ios:end */placeToast(); });
 
@@ -1239,7 +1323,7 @@
       /* ios:cut */
       } else if (m.type === 'focusAdd') {
         while (window.nudgeBack());
-        $('quickBox').focus();
+        openAdd();
       /* ios:end */
       } else if (m.type === 'info') {
         /* ios:cut */
@@ -1255,18 +1339,6 @@
   /* ios:end */
   $('aboutBtn').addEventListener('click', () => show('aboutPage'));
 
-  // ---- More: the menu under the three dots ----
-  const menu = $('menu');
-  function showMenu(on) {
-    menu.hidden = !on;
-    $('menuBtn').setAttribute('aria-expanded', String(on));
-  }
-  $('menuBtn').addEventListener('click', () => showMenu(menu.hidden));
-  // Choosing a row, a tap anywhere else, or Escape, puts it away.
-  menu.addEventListener('click', () => showMenu(false));
-  document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('#menu, #menuBtn')) showMenu(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { showMenu(false); $('menuBtn').focus(); } });
-
   // A new day while the app sits open.
   let shown = L.iso(now());
   function checkDay() {
@@ -1274,7 +1346,7 @@
     // A reminder has rung its last, so its bell goes. Only with the lists in plain view and
     // nothing under a finger, in a field or in a menu, so nothing in use is drawn again.
     const a = document.activeElement;
-    const busy = openDialog() || pickOpen() || !menu.hidden || lifted || document.querySelector(':active') || (a && (a.matches('input, textarea') || $('view').contains(a)));
+    const busy = openDialog() || pickOpen() || lifted || document.querySelector(':active') || (a && (a.matches('input, textarea') || $('view').contains(a)));
     if (!busy && bells() !== belled) render();
   }
   setInterval(() => { if (!document.hidden) checkDay(); }, 30000);

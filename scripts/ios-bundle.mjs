@@ -38,6 +38,8 @@ export const KEEP = [
   'lib.js',
   'app.js',
   'fonts/OFL.txt',
+  'fonts/source-serif-4-numbers.woff2',
+  'fonts/OFL-source-serif-4.txt',
   'fonts/hanken-grotesk-latin.woff2',
 ];
 export const LEAVE = [];
@@ -220,7 +222,7 @@ export function check(dir = OUT) {
   const text = file => fs.readFileSync(path.join(dir, file), 'utf8');
   for (const f of files) if (!KEEP.includes(f)) problems.push(`${f}: not a file the iPhone app should have`);
   for (const f of KEEP) if (!files.includes(f)) problems.push(`${f}: missing`);
-  for (const f of files) if (!isCode(f) && isText(f) && f !== 'fonts/OFL.txt') problems.push(`${f}: a text file nobody has read for the iPhone app`);
+  for (const f of files) if (!isCode(f) && isText(f) && !/^fonts\/OFL[-a-z0-9]*\.txt$/.test(f)) problems.push(`${f}: a text file nobody has read for the iPhone app`);
   for (const file of files.filter(isCode)) {
     text(file).split('\n').forEach((line, i) => {
       for (const [pattern, why] of FORBIDDEN) {
