@@ -104,9 +104,11 @@ p, h1, h2 { margin: 0; }
 .plain-btn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: 50%; color: var(--muted); }
 .plain-btn:active { background: var(--key); }
 @media (hover: hover) { .plain-btn:hover { color: var(--ink); } }
-.icon-btn { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; background: var(--disc); border: 0; border-radius: 50%; box-shadow: var(--disc-edge); color: var(--ink); }
-.icon-btn:active { background: var(--key-down); }
+/* A page's buttons are plain icons, as in Pencil: no disc, just the shape, and a soft round when pressed. */
+.icon-btn { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: 50%; color: var(--ink); }
+.icon-btn:active { background: var(--key); }
 @media (hover: hover) { .icon-btn:hover { background: var(--key); } }
+.page-head .back { margin-left: -10px; }
 .icon-btn.danger { color: var(--neg); }
 /* A task's tick, in its page's head: green once it's done, as its row's is. */
 .icon-btn.ticked { background: var(--pos); box-shadow: none; color: var(--on-ink); }
@@ -227,7 +229,8 @@ button.tick { align-self: stretch; display: grid; place-items: center; width: 56
 .bar { height: 6px; margin-top: 22px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 3px; background: var(--pos); transition: width .3s; }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
-.view > .top-figure + .tasks { margin-top: 18px; }
+.view > .top-figure + .tasks, .list-body > .top-figure + .tasks { margin-top: 18px; }
+.list-body > .top-figure:first-child { margin-top: 4px; }
 
 /* First run: the words you type, then the task they make. */
 .how { display: grid; gap: 14px; margin-top: 14px; padding: 20px; background: var(--surface); border-radius: 24px; }

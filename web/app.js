@@ -553,6 +553,21 @@
     $('listForm').hidden = !listEditing;
     if (listEditing) drawSwatches(list.colour);
     const out = [];
+    // The list's figure: what's left, and a bar in its colour that fills as it gets done.
+    if (!listEditing && open.length) {
+      const top = el('div', 'top-figure');
+      top.append(hero(open.length, 'to do', done.length ? `${done.length} done` : ''));
+      if (done.length) {
+        const bar = el('div', 'bar');
+        bar.setAttribute('aria-hidden', 'true');
+        const fill = el('i');
+        fill.style.width = `${(done.length / mine.length) * 100}%`;
+        if (list) fill.style.background = list.colour;
+        bar.append(fill);
+        top.append(bar);
+      }
+      out.push(top);
+    }
     out.push(open.length ? taskList(open, false, listEditing) : blank(done.length ? 'All done' : `Nothing in ${list ? list.name : "this list"} yet`, list && list.colour));
     if (done.length) {
       out.push(folded('Completed', done.length, showDone, 'doneToggle', 'completed tasks', [action('Clear', 'clearDone', 'Clear completed tasks')]));
