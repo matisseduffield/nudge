@@ -90,6 +90,9 @@ dependencies {
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.webkit)
+    // Play Core brings an old Fragment, which loses the notification permission request's
+    // result; a current one is used instead.
+    implementation(libs.androidx.fragment)
     testImplementation("junit:junit:4.13.2")
     // Play builds: asks Google Play whether a newer version is out (the prompt then opens the Play page).
     "playImplementation"(libs.play.app.update)
