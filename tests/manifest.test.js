@@ -25,15 +25,13 @@ test('the Play build has only the permission a person grants', () => {
   assert.doesNotMatch(named(play, 'SCHEDULE_EXACT_ALARM').rest, /maxSdkVersion/);
 });
 
-test('the GitHub build keeps what it had', () => {
+test('the GitHub build keeps its exact alarms', () => {
   assert.ok(named(github, 'USE_EXACT_ALARM'));
   assert.match(named(github, 'SCHEDULE_EXACT_ALARM').rest, /maxSdkVersion="32"/);
-  assert.ok(named(github, 'REQUEST_INSTALL_PACKAGES'));
 });
 
-test('the self-updater permission never reaches the Play build', () => {
-  assert.equal(named(main, 'REQUEST_INSTALL_PACKAGES'), undefined);
-  assert.equal(named(play, 'REQUEST_INSTALL_PACKAGES'), undefined);
+test('no build can install apps: updates come only from the stores', () => {
+  for (const list of [main, github, play]) assert.equal(named(list, 'REQUEST_INSTALL_PACKAGES'), undefined);
 });
 
 test('alarms set again when the person allows exact alarms', () => {

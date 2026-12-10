@@ -26,7 +26,6 @@ const CODE = ['index.html', 'style.css', 'lib.js', 'app.js'];
 
 // Named in the sources the Android app and a browser run; never in the iPhone copy.
 const ELSEWHERE = [
-  'installUpdate', 'checkUpdate', 'updateCard', 'Update available', 'Check for updates', 'selfUpdates',
   'widgetItems', 'widget:', 'askExact', 'shouldAskExact', 'exactAsk', 'Ring on time?', 'Exact alarms',
   'No battery limits', 'Full-screen alarms', 'Show over other apps', 'loudBlocker',
   'Ring like a call', 'Rings like a call', 'fLoud', 'LOUD_NAG', 'ensureRing',
@@ -184,8 +183,11 @@ test('the copy and the Swift shell say only what the other knows', async () => {
   assert.deepEqual(sent, HEARS);
   // The web page of the other editions still has the messages that were cut from the copy.
   const all = messages(read(WEB, 'app.js'));
-  for (const type of ['back', 'checkUpdate', 'installUpdate']) assert.ok(all.sends.includes(type), type);
-  for (const type of ['focusAdd', 'update', 'updateStatus']) assert.ok(all.hears.includes(type), type);
+  assert.ok(all.sends.includes('back'), 'back');
+  assert.ok(all.hears.includes('focusAdd'), 'focusAdd');
+  // Updates come only from the stores: the page has no updater in any edition.
+  for (const type of ['checkUpdate', 'installUpdate']) assert.ok(!all.sends.includes(type), type);
+  for (const type of ['update', 'updateStatus']) assert.ok(!all.hears.includes(type), type);
 });
 
 test('the Swift shell names nothing the iPhone app does not have', () => {

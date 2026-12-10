@@ -7,6 +7,14 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Big figures are set in a serif, numerals only (fonts/, SIL OFL), as in Pencil. */
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("fonts/source-serif-4-numbers.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+
 /* Plain greys, and one colour: a near-black page (pale grey by day), one lighter
    grey for everything that sits on it, and blue for the one thing to do next.
    Green is done and red is late. Buttons are lit a little from above, with a
@@ -24,6 +32,8 @@
   --skey-hi: #DEE0E5; --skey: #D0D2D9; --skey-down: #C0C2CA;
   --dot-lift: transparent; --drag: 0 8px 22px rgba(0, 0, 0, .22);
   --backdrop: rgba(12, 13, 16, .4);
+  --bar: #FFFFFF; --bar-line: rgba(0, 0, 0, .07);
+  --serif: "Source Serif 4", Georgia, serif;
   --font: "Hanken Grotesk", "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
   color-scheme: light;
 }
@@ -40,6 +50,7 @@
     --skey-hi: #555658; --skey: #47484A; --skey-down: #626366;
     --dot-lift: rgba(255, 255, 255, .4); --drag: 0 10px 28px rgba(0, 0, 0, .6);
     --backdrop: rgba(0, 0, 0, .6);
+    --bar: #121214; --bar-line: #2A2A2D;
     color-scheme: dark;
   }
 }
@@ -55,6 +66,7 @@
   --skey-hi: #555658; --skey: #47484A; --skey-down: #626366;
   --dot-lift: rgba(255, 255, 255, .4); --drag: 0 10px 28px rgba(0, 0, 0, .6);
   --backdrop: rgba(0, 0, 0, .6);
+  --bar: #121214; --bar-line: #2A2A2D;
   color-scheme: dark;
 }
 
@@ -64,6 +76,8 @@ html, body { margin: 0; height: 100%; }
 /* Never wider than the screen, whatever the size of the phone's text. */
 html, body { overflow-x: hidden; overflow-x: clip; }
 body {
+  /* No word left alone on a line of its own. */
+  text-wrap: pretty;
   background: var(--bg); color: var(--ink);
   font: 400 15px/1.5 var(--font); font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
@@ -78,21 +92,23 @@ p, h1, h2 { margin: 0; }
 .app {
   position: relative; display: flex; flex-direction: column;
   height: 100dvh; max-width: 520px; margin: 0 auto;
-  padding: 8px max(16px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  padding: 8px max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px));
 }
 /* The iPhone app draws under the status bar, so the pages step down past it. */
 [data-platform="ios"] .app { padding-top: max(8px, env(safe-area-inset-top, 0px)); }
 [data-platform="ios"] dialog.page { padding-top: env(safe-area-inset-top, 0px); }
 
-/* Top bar: the name at the left, then a round button for each thing to do. */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; }
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.brand svg { flex: none; }
-.mark { font-size: 1.35rem; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.top-right { flex: none; display: flex; align-items: center; gap: 10px; }
-.icon-btn { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; background: var(--disc); border: 0; border-radius: 50%; box-shadow: var(--disc-edge); color: var(--ink); }
-.icon-btn:active { background: var(--key-down); }
+/* Top bar: the date, quiet, and Settings at the right. */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; margin-right: -12px; }
+.date { min-width: 0; font-size: 1.06rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plain-btn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: 50%; color: var(--muted); }
+.plain-btn:active { background: var(--key); }
+@media (hover: hover) { .plain-btn:hover { color: var(--ink); } }
+/* A page's buttons are plain icons, as in Pencil: no disc, just the shape, and a soft round when pressed. */
+.icon-btn { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: 50%; color: var(--ink); }
+.icon-btn:active { background: var(--key); }
 @media (hover: hover) { .icon-btn:hover { background: var(--key); } }
+.page-head .back { margin-left: -10px; }
 .icon-btn.danger { color: var(--neg); }
 /* A task's tick, in its page's head: green once it's done, as its row's is. */
 .icon-btn.ticked { background: var(--pos); box-shadow: none; color: var(--on-ink); }
@@ -103,9 +119,8 @@ p, h1, h2 { margin: 0; }
 .icon-btn.on .lbl { display: block; }
 @media (hover: hover) { .icon-btn.on:hover { background: var(--accent); opacity: .9; } }
 
-/* More: a small panel that drops from its button, a picture and a word for each thing. */
-.menu { position: absolute; z-index: 5; top: 68px; right: max(16px, env(safe-area-inset-right, 0px)); min-width: 192px; max-width: calc(100% - 32px); padding: 9px 8px; background: var(--pop); border: 1px solid var(--pop-line); border-radius: 28px; box-shadow: 0 12px 32px rgba(0, 0, 0, .4); transform-origin: top right; animation: pop .14s ease-out; }
-[data-platform="ios"] .menu { top: calc(60px + max(8px, env(safe-area-inset-top, 0px))); }
+/* The drop-down for a row of a task or of Settings: a small panel, a word for each choice. */
+.menu { position: absolute; z-index: 5; min-width: 192px; max-width: calc(100% - 32px); padding: 9px 8px; background: var(--pop); border: 1px solid var(--pop-line); border-radius: 28px; box-shadow: 0 12px 32px rgba(0, 0, 0, .4); transform-origin: top right; animation: pop .14s ease-out; }
 @keyframes pop { from { opacity: 0; transform: scale(.94); } }
 .menu-row { display: flex; align-items: center; gap: 15px; width: 100%; min-height: 46px; padding: 0 20px 0 16px; background: none; border: 0; border-radius: 18px; font-size: 1.06rem; text-align: left; white-space: nowrap; }
 .menu-row:active { background: var(--key); }
@@ -124,40 +139,15 @@ p, h1, h2 { margin: 0; }
 .menu-row:focus-visible, button.row-hit:focus-visible { outline: none; }
 html.kbd .menu-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 html.kbd .row:has(> button.row-hit:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
-/* ios:cut */
-/* An update is waiting: its row takes About's place, and there's a dot on the button. */
-.menu-row[data-state="available"] span { color: var(--accent); }
-#version:not([hidden]) ~ #aboutBtn { display: none; }
-.app:has(#version:not([hidden])) #menuBtn::after { content: ""; position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-/* ios:end */
 @media (prefers-reduced-motion: reduce) { .menu { animation: none; } }
 
-/* Today, Upcoming, Lists: a pill track with a raised pill for the one in view. */
-.modes { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
-/* The same switch as every app's: a 40px track, a 34px pill, and a tap area that reaches past both. */
-/* The 15px each side of a word is a column of its own, which gives way, to nothing if need be,
-   when the phone's text is so large that the three wouldn't fit: the words stay whole and on the screen. */
-.tabs { flex: 0 1 auto; min-width: 0; display: flex; gap: 2px; padding: 3px; border-radius: 99px; background: var(--surface); }
-.tab { position: relative; display: grid; grid-template-columns: minmax(0, 15px) auto minmax(0, 15px); align-items: center; min-height: 34px; padding: 0; background: none; border: 0; border-radius: 99px; font-size: .92rem; font-weight: 500; color: var(--muted); white-space: nowrap; }
-.tab::before { content: ""; }
-.tab::after { content: ""; position: absolute; inset: -8px 0; }
+/* Today, Upcoming, Lists and Search along the foot, with the + raised in the middle. */
+.tabbar { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; height: calc(60px + max(4px, env(safe-area-inset-bottom, 0px) - 18px)); margin: 0 calc(-1 * max(20px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(20px, env(safe-area-inset-left, 0px))); padding: 4px 6px max(4px, calc(env(safe-area-inset-bottom, 0px) - 18px)); background: var(--bar); border-top: 1px solid var(--bar-line); }
+.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 54px; padding: 0; background: none; border: 0; font-size: .72rem; color: var(--faint); white-space: nowrap; }
+.tab[aria-current="page"] { color: var(--ink); }
 @media (hover: hover) { .tab:hover { color: var(--ink); } }
-/* The track is card-coloured, so the chosen pill takes the lighter key. */
-.tab[aria-selected="true"] { background: linear-gradient(var(--skey-hi), var(--skey)); box-shadow: var(--rim); color: var(--ink); }
-/* The date gives way before the tabs do. */
-.meta { flex-shrink: 99; min-width: 0; padding-right: 4px; font-size: .84rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* ios:cut */
-.update { flex: none; display: grid; gap: 14px; margin-top: 10px; padding: 20px; background: var(--surface); border-radius: 24px; }
-.update-title { font-size: 1.06rem; font-weight: 500; line-height: 1.3; }
-.update-sub, .update-msg { font-size: .88rem; color: var(--muted); }
-.update-notes { margin: 0; padding: 0 0 0 16px; font-size: .9rem; line-height: 1.4; }
-.update .actions { margin-top: 0; }
-.update-progress { display: flex; align-items: center; gap: 12px; min-height: 44px; }
-.update-track { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.update-track span { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--accent); transition: width .2s; }
-.update-pct { min-width: 3.2ch; text-align: right; font-size: .88rem; font-weight: 500; }
-/* ios:end */
+.fab { justify-self: center; display: grid; place-items: center; width: 56px; height: 56px; margin-top: -30px; padding: 0; background: var(--accent); border: 0; border-radius: 50%; box-shadow: 0 0 0 6px var(--bg); color: var(--on-ink); }
+.fab:active { opacity: .85; }
 
 .warn { flex: none; margin-top: 10px; padding: 12px 20px; background: var(--neg-soft); border: 0; border-radius: 22px; font-size: .9rem; font-weight: 500; line-height: 1.4; color: var(--neg); text-align: left; cursor: pointer; }
 .form .warn/* ios:cut */, .editor .warn/* ios:end */ { margin-top: 0; }
@@ -166,37 +156,41 @@ html.kbd .row:has(> button.row-hit:focus-visible) { outline: 2px solid var(--acc
 .view { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 8px; }
 .view::-webkit-scrollbar { display: none; }
 /* Every section heading: its name on the left, what can be done to it on the right. */
-.head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 20px 20px 8px; font-size: 1rem; color: var(--muted); }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 22px 0 6px; font-size: .86rem; font-weight: 500; color: var(--muted); }
 .head.late { color: var(--neg); }
 .head .acts { display: flex; gap: 12px; }
-.head button { min-width: 44px; min-height: 44px; margin: -14px 0 -10px; padding: 0; background: none; border: 0; font-size: 1rem; font-weight: 500; color: var(--accent); text-align: right; }
-/* A section's tasks share one panel, like the rows of a task or Settings. */
-/* Rows draw their own hairlines and corners, so a row being dragged stays whole past the
-   panel's edge, and the space it leaves is plain panel, one row high. */
-.tasks { display: grid; background: var(--surface); border-radius: 24px; }
-.task { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; min-height: 60px; background: var(--surface); }
-.task + .task::before { content: ""; position: absolute; top: 0; left: 56px; right: 20px; height: 1px; background: var(--line); }
-.task:first-child { border-radius: 24px 24px 0 0; }
-.task:last-child { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
-.task:only-child { border-radius: 24px; }
+.head button { min-width: 44px; min-height: 44px; margin: -14px 0 -12px; padding: 0; background: none; border: 0; font-size: .86rem; font-weight: 500; color: var(--accent); text-align: right; }
+/* Tasks are plain rows on the page, a hairline under each: no panels, nothing rounded. */
+.tasks { display: grid; border-top: 1px solid var(--line); }
+.head + .tasks { border-top: 0; }
+.task { position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; min-height: 52px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .view > .tasks:first-child, .view > .card:first-child { margin-top: 14px; }
 .list-form:not([hidden]) + .list-body > :first-child { margin-top: 14px; }
-/* The round tick at the left: empty to do, green once done. Blue or red round it for what matters more. */
-button.tick { align-self: stretch; display: grid; place-items: center; width: 56px; min-height: 56px; padding: 0; background: none; border: 0; }
-.tick i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--ring); color: transparent; }
+/* The tick at the left: a small ring, filled green once done. Blue or red for what matters more. */
+button.tick { align-self: stretch; display: grid; place-items: center start; width: 38px; min-height: 48px; margin-left: -4px; padding: 0 0 0 4px; background: none; border: 0; }
+button.tick::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 48px; }
+.tick i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--ring); color: transparent; }
+.tick i svg { width: 11px; height: 11px; }
 .tick.pri1 i { border-width: 2px; border-color: var(--accent); }
 .tick.pri2 i { border-width: 2px; border-color: var(--neg); }
 .task.done .tick i { background: var(--pos); border-color: var(--pos); color: var(--on-ink); }
-.task.sortable { grid-template-columns: 56px minmax(0, 1fr) 52px; transition: transform .16s ease; }
+.task.sortable { grid-template-columns: 38px minmax(0, 1fr) 44px; transition: transform .16s ease; }
 @media (prefers-reduced-motion: reduce) { .task.sortable { transition: none; } }
-.task.lifted { z-index: 2; transition: none; border-radius: 24px; background: var(--key-hi); box-shadow: var(--drag); }
-.task.lifted::before, .task.lifted + .task::before { display: none; }
-.grip { align-self: stretch; display: grid; place-items: center; width: 52px; min-height: 56px; padding: 0; background: none; border: 0; color: var(--muted); touch-action: none; cursor: grab; }
-.task-main { align-self: stretch; min-width: 0; padding: 10px 20px 10px 0; background: none; border: 0; text-align: left; }
-.task.sortable .task-main { padding-right: 4px; }
-.task-main b { display: block; font-size: 1.06rem; font-weight: 400; line-height: 1.3; overflow-wrap: anywhere; }
+.task.lifted { z-index: 2; transition: none; border-radius: 12px; background: var(--key-hi); box-shadow: var(--drag); }
+.grip { align-self: stretch; display: grid; place-items: center end; width: 44px; min-height: 48px; padding: 0; background: none; border: 0; color: var(--faint); touch-action: none; cursor: grab; }
+/* Title and its details on the left, when it's due in a column at the right. */
+.task-main { align-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t w" "s w"; align-content: center; column-gap: 12px; min-width: 0; padding: 9px 0; background: none; border: 0; text-align: left; }
+.task-main b { grid-area: t; display: block; font-size: 1rem; font-weight: 400; line-height: 1.3; overflow-wrap: anywhere; }
+.task-main .sub { grid-area: s; }
+.when { grid-area: w; align-self: center; display: flex; flex-direction: column; align-items: flex-end; font-size: .86rem; line-height: 1.3; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.when > span { display: inline-flex; align-items: center; gap: 4px; }
+.when > span + span { color: var(--muted); }
+.when svg { flex: none; color: var(--muted); }
+.when .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.when.late, .when.late span { color: var(--neg); }
+.task.done .when { color: var(--faint); }
 .task.done .task-main b { color: var(--muted); text-decoration: line-through; }
-.sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-top: 2px; font-size: .84rem; line-height: 1.4; color: var(--muted); }
+.sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-top: 1px; font-size: .8rem; line-height: 1.4; color: var(--muted); }
 .sub .late/* ios:cut */, .sub .loud/* ios:end */ { color: var(--neg); font-weight: 500; }
 .sub span { display: inline-flex; align-items: center; gap: 4px; }
 .sub svg { flex: none; }
@@ -213,19 +207,34 @@ button.tick { align-self: stretch; display: grid; place-items: center; width: 56
 .ghost { display: none; }
 .blank-t { font-size: .94rem; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
 
-/* ---- today: the day in a card, the date as its label, and a ring that fills as it gets done ---- */
-.day { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 100px; margin-top: 14px; padding: 18px 22px; background: var(--surface); border-radius: 24px; }
-.day > div:first-child { display: flex; flex-direction: column-reverse; min-width: 0; }
-.day-name { display: block; margin-top: 2px; font-size: 1.75rem; font-weight: 400; line-height: 1.25; letter-spacing: -.015em; }
-.day-sub { font-size: 1rem; line-height: 1.4; color: var(--muted); }
-.ring { position: relative; flex: none; display: grid; place-items: center; width: 56px; height: 56px; }
-.ring > svg { position: absolute; inset: 0; }
-.ring circle { fill: none; stroke: var(--line); stroke-width: 4; }
-.ring .arc { stroke: var(--pos); stroke-linecap: round; transition: stroke-dasharray .3s; }
-.ring span { display: grid; place-items: center; font-size: 1.1rem; font-weight: 500; }
-.ring.full span { color: var(--pos); }
-.ring.full span svg { width: 18px; height: 18px; }
-.view > .day + .tasks { margin-top: 14px; }
+/* ---- the top of each tab: one big figure in the serif, a line on what it means, and a picture of it ---- */
+.top-figure { margin: 18px 0 6px; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.big { flex: none; font-family: var(--serif); font-size: 3.6rem; font-weight: 400; line-height: 1; letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums; }
+.hero.calm .big { color: var(--faint); }
+.hero.clear .big { color: var(--pos); }
+.hero-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hero-k { font-size: 1.3rem; font-weight: 500; line-height: 1.25; letter-spacing: -.01em; }
+.hero-sub { font-size: 1rem; line-height: 1.4; color: var(--muted); }
+/* Today with times: the day as a line, a mark for each task, now as a short upright. */
+.line { margin-top: 22px; }
+.line-track { position: relative; height: 14px; }
+.line-track::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; border-radius: 1px; background: var(--line); }
+.line-past { position: absolute; left: 0; top: 6px; height: 2px; border-radius: 1px; background: var(--line-strong); }
+.mark { position: absolute; top: 2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 2px var(--ink); }
+.mark.done { background: var(--pos); box-shadow: none; }
+.mark.late { box-shadow: inset 0 0 0 2px var(--neg); }
+.line-now { position: absolute; top: -3px; width: 2px; height: 20px; margin-left: -1px; border-radius: 1px; background: var(--accent); }
+.line-scale { position: relative; height: 1.2em; margin-top: 6px; font-size: .78rem; color: var(--faint); }
+.line-scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.line-scale span:first-child { transform: none; }
+.line-scale span:last-child { transform: translateX(-100%); }
+/* Today without times: a bar that fills as it gets done. */
+.bar { height: 6px; margin-top: 22px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 3px; background: var(--pos); transition: width .3s; }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+.view > .top-figure + .tasks { margin-top: 18px; }
+.list-body > .top-figure:first-child { margin-top: 4px; }
 
 /* First run: the words you type, then the task they make. */
 .how { display: grid; gap: 14px; margin-top: 14px; padding: 20px; background: var(--surface); border-radius: 24px; }
@@ -241,16 +250,20 @@ button.tick { align-self: stretch; display: grid; place-items: center; width: 56
 @keyframes how-in { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .how-type::after, .how-task { animation: none; } }
 
-/* ---- upcoming: the week ahead ---- */
+/* ---- upcoming: the week ahead as bars, today's in ink ---- */
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.view > .week { margin-top: 14px; padding: 12px 8px; background: var(--surface); border-radius: 24px; }
-.wd { display: grid; justify-items: center; gap: 4px; min-height: 64px; padding: 4px 0 6px; background: none; border: 0; border-radius: 16px; }
-.wd span { font-size: .78rem; color: var(--muted); }
-.wd b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; font-weight: 400; }
-.wd.now b { background: var(--ink); font-weight: 500; color: var(--on-ink); }
-.wd i { width: 5px; height: 5px; border-radius: 50%; }
-.wd.has i { background: var(--accent); }
-button.wd:active { background: var(--key-down); }
+.bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+.bd { display: grid; justify-items: center; gap: 2px; padding: 0 0 2px; background: none; border: 0; border-radius: 12px; color: var(--muted); }
+.bd-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; width: 100%; height: 92px; }
+.bd-col small { font-size: .8rem; line-height: 1; color: var(--muted); }
+.bd-col i { width: 100%; max-width: 30px; height: 3px; border-radius: 7px; background: var(--line); }
+.bd.has .bd-col i { background: var(--line-strong); }
+.bd.now .bd-col i { background: var(--ink); }
+.bd.now .bd-col small, .bd.now b { color: var(--ink); }
+.bd-day { margin-top: 6px; font-size: .74rem; line-height: 1.2; color: var(--faint); }
+.bd b { font-size: .95rem; font-weight: 400; }
+.bd.now b { font-weight: 600; }
+button.bd:active { background: var(--key); }
 
 /* ---- lists: a tile each, its name as the label and its count large under it ---- */
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; margin-top: 14px; }
@@ -261,7 +274,7 @@ button.wd:active { background: var(--key-down); }
 /* The dot sits beside the first line of the name, which runs to two lines before it's cut. */
 .tile .dot { grid-area: dot; width: 10px; height: 10px; margin-top: calc(.65rem - 5px); }
 .tile-k { grid-area: name; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: 1rem; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
-.tile-n { grid-area: n; align-self: end; font-size: 1.75rem; font-weight: 400; line-height: 1.15; letter-spacing: -.015em; }
+.tile-n { grid-area: n; align-self: end; font-family: var(--serif); font-size: 2.4rem; font-weight: 400; line-height: 1; letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums; }
 .tile-n.none { color: var(--faint); }
 /* New list is something to do, not a list: no card, a thin edge, a plus and its name. */
 .tile.adder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line-strong) 55%, transparent); color: var(--muted); text-align: center; }
@@ -275,7 +288,7 @@ button.row:active, a.row:active { background: var(--key-down); }
 .row > .dot { width: 10px; height: 10px; }
 
 /* ---- quick add: at the bottom, in reach of a thumb ---- */
-.quick { flex: none; padding-top: 8px; }
+.quick { flex: none; padding: 8px 0 max(10px, env(safe-area-inset-bottom, 0px)); }
 .quick-row { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 10px; }
 .box { width: 100%; min-width: 0; min-height: 52px; padding: 0 20px; background: var(--surface); border: 0; border-radius: 99px; font-size: 1rem; }
 .box::placeholder { color: var(--muted); }
@@ -293,7 +306,7 @@ button.row:active, a.row:active { background: var(--key-down); }
 .add { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; background: var(--accent); border: 0; border-radius: 50%; color: var(--on-ink); }
 .add:active { opacity: .85; }
 .preview { padding: 0 20px 8px; font-size: .84rem; font-weight: 500; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.toast { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; margin-top: 6px; padding: 0 20px; background: var(--ink); border-radius: 23px; font-size: .92rem; font-weight: 400; color: var(--on-ink); }
+.toast { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; margin: 6px 0 8px; padding: 0 20px; background: var(--ink); border-radius: 23px; font-size: .92rem; font-weight: 400; color: var(--on-ink); }
 /* Over a page it floats at the foot, above the add row where there is one, so nothing moves to make room. */
 dialog .toast { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; margin: 0 18px 10px; }
 dialog:has(.page-quick) .toast { bottom: calc(52px + max(10px, env(safe-area-inset-bottom, 0px))); }
@@ -323,26 +336,26 @@ dialog.page::backdrop { background: var(--bg); }
 /* Measure for measure the About of every app: see Dailies (ladder/web/index.html). */
 .about { display: flex; flex-direction: column; gap: 14px; }
 /* What this is, on a card of its own: the icon, with the name and a line about it beside it. */
-.about-id { flex: none; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 16px; row-gap: 2px; padding: 18px 20px; background: var(--surface); border-radius: 24px; text-align: left; }
+.about-id { flex: none; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 16px; row-gap: 2px; padding: 8px 0 12px; text-align: left; }
 .about-id svg { grid-row: 1 / 3; border-radius: 13px; }
 .about-id .about-name { align-self: end; font-size: 1.25rem; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
 .about-id .about-tag { align-self: start; font-size: .95rem; line-height: 1.35; color: var(--muted); }
-.about-links { flex: none; display: grid; padding: 0 20px; background: var(--surface); border-radius: 24px; }
+.about-links { flex: none; display: grid; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 /* A list with nothing to show isn't drawn. */
 /* ios:cut *//* (That is the version's, in a browser.) *//* ios:end */
 .about-links:not(:has(> .about-row:not([hidden]), > :not([hidden]) > .about-row)) { display: none; }
 .about-legal/* ios:cut */, #aboutApp/* ios:end */ { display: contents; }
-.about-links .about-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 12px 0; background: none; border: 0; font-size: 1.06rem; line-height: 1.3; color: var(--ink); text-align: left; text-decoration: none; }
+.about-links .about-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 50px; margin: 0; padding: 12px 0; background: none; border: 0; font-size: 1.06rem; line-height: 1.3; color: var(--ink); text-align: left; text-decoration: none; }
 .about-links > :not([hidden]) ~ .about-row, .about-links > :not([hidden]) ~ * > .about-row, .about-legal > .about-row + .about-row { border-top: 1px solid var(--line); }
 .about-row small { display: block; margin-top: 2px; font-size: .9rem; color: var(--muted); }
 .about-row > span + span { flex: none; font-size: 1rem; color: var(--muted); }
 .about-row > span + span:empty { display: none; }
-a.about-row::after, #aboutRow::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 3px; border: solid var(--line-strong); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+a.about-row::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 3px; border: solid var(--line-strong); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
 .about-foot { margin-top: auto; text-align: center; font-size: .8rem; line-height: 1.55; color: var(--muted); }
 #aboutPage h2 { letter-spacing: 0; }
 
 /* Section headings, like the day headings in the lists. */
-.label { padding: 0 20px; font-size: 1rem; color: var(--muted); }
+.label { padding: 0; font-size: .86rem; font-weight: 500; color: var(--muted); }
 .group { display: grid; gap: 8px; padding-top: 6px; }
 .group:first-child, .group:not(:has(> .label)) { padding-top: 0; }
 .step .tick { align-self: center; width: 44px; height: 44px; min-height: 0; }
@@ -353,7 +366,7 @@ a.about-row::after, #aboutRow::after { content: ""; flex: none; width: 9px; heig
 .step-x { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: 50%; color: var(--muted); }
 @media (hover: hover) { .step-x:hover { background: var(--key-hi); color: var(--ink); } }
 /* Settings' check and Deleted rows: what it is, then how it stands or what to do about it. */
-.check { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 12px 20px; font-size: 1.06rem; line-height: 1.3; }
+.check { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; padding: 10px 0; font-size: 1rem; line-height: 1.3; }
 .check span { min-width: 0; overflow-wrap: anywhere; }
 .check b { font-size: 1rem; font-weight: 400; color: var(--pos); }
 .check b.off { color: var(--neg); }
@@ -383,22 +396,23 @@ dialog.ask h2 { margin-bottom: 8px; font-size: 1.2rem; font-weight: 500; line-he
 @media (prefers-reduced-motion: reduce) { dialog.page[open] { animation: none; } }
 
 /* ---- a task, and settings: grouped rows, the label on the left and its value on the right ---- */
-.editor { display: flex; flex-direction: column; gap: 14px; }
+.editor { display: flex; flex-direction: column; gap: 10px; }
 /* Panels keep their full height and the page scrolls, rather than squeezing them. */
 .editor > *, .group > .card { flex: none; min-height: min-content; }
-.sec { padding: 6px 20px 0; font-size: 1rem; color: var(--muted); }
+.sec { padding: 10px 0 0; font-size: .86rem; font-weight: 500; color: var(--muted); }
 /* A heading sits 8px above its panel, as in Settings. */
 .sec + .card { margin-top: -6px; }
 /* Rows sit on one panel with hairlines between them. Each row draws the line above
    itself, a pixel past its top edge: on the first row showing, the panel's edge cuts
    it off, so a hidden row leaves no line behind. */
 /* One column that never grows past the panel, so a long name ellipsises instead. */
-.card { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--surface); border-radius: 24px; overflow: hidden; }
+/* Groups of rows are plain too: a hairline above, below and between, no panel. */
+.card { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .card.text { display: block; }
 .rows-in { display: grid; }
 .rows-in:empty { display: none; }
-.row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 20px; font-size: 1.06rem; }
-.row::before, .check::before { content: ""; position: absolute; top: -1px; left: 20px; right: 20px; height: 1px; background: var(--line); pointer-events: none; }
+.row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0; font-size: 1rem; }
+.row::before, .check::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px; background: var(--line); pointer-events: none; }
 .row.tall { min-height: 68px; padding-top: 2px; padding-bottom: 2px; }
 .row-hit { position: relative; flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 12px; margin-left: -20px; padding-left: 20px; cursor: pointer; }
 /* The tap area runs to the panel's edges. */
@@ -423,42 +437,33 @@ button.row-hit:not(:disabled):active { background: var(--key-down); }
   content: ""; position: absolute; right: 3px; top: 50%; width: 6px; height: 6px; margin-top: -5px;
   border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg);
 }
-/* ios:cut */
-.row-v.new { color: var(--accent); font-weight: 500; }
-/* ios:end */
-#aboutRow { gap: 10px; }
-#aboutRow > svg { flex: none; border-radius: 8px; }
-/* ios:cut */
-/* An update is waiting: the row says so, and its second line makes way for that. */
-#aboutRow:has(.row-v.new) .row-k small { display: none; }
-/* ios:end */
 .row.adder .row-k { color: var(--accent); font-weight: 500; }
 /* The real control, invisible over the whole row, so a tap opens the phone's own picker. */
 .over { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; font-size: 16px; }
 .row:has(.over:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
 /* Dimmed once, not once for the row and again for what's in it. */
 .row:has(.over:disabled) .row-hit, .row:has(> select:disabled) .row-hit { cursor: default; opacity: .55; }
-.row-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -14px; padding: 0; background: none; border: 0; border-radius: 50%; color: var(--muted); }
+.row-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; padding: 0; background: none; border: 0; border-radius: 50%; color: var(--muted); }
 @media (hover: hover) { .row-x:hover { background: var(--key-hi); color: var(--ink); } }
 /* Certain days: a round key for each day of the week, blue for the ones it falls on. */
-.row.days { padding: 10px; }
+.row.days { padding: 10px 0; }
 .row.days .week { flex: 1; }
 /* Round, as wide as its column allows up to 44px; what takes the tap is taller than the key on a narrow phone. */
 .row.days .week button { position: relative; justify-self: center; width: 100%; max-width: 44px; aspect-ratio: 1; padding: 0; background: linear-gradient(var(--skey-hi), var(--skey)); border: 0; border-radius: 50%; box-shadow: var(--rim); font-size: clamp(11px, 3.4vw, .8rem); font-weight: 500; color: var(--ink); }
 .row.days .week button::after { content: ""; position: absolute; inset: -6px -2px; }
 .row.days .week button:active { background: var(--skey-down); }
 .row.days .week button[aria-pressed="true"] { background: var(--accent); box-shadow: none; color: var(--on-ink); }
-.row.step { gap: 0; margin: 0; padding: 0 6px 0 9px; }
+.row.step { gap: 0; margin: 0; padding: 0; }
 .row.step > span { flex: 1; min-width: 0; }
 .row-in { flex: 1; min-width: 0; min-height: 54px; padding: 0; background: none; border: 0; font-size: 1.06rem; outline: none; }
 /* The ring goes round the whole panel, so it follows its corners rather than being cut by them. */
-.card:has(.row-in:focus-visible) { box-shadow: inset 0 0 0 2px var(--accent); }
+.card:has(.row-in:focus-visible) { border-bottom-color: var(--accent); }
 .row-in::placeholder, .title-in::placeholder, .notes-in::placeholder { color: var(--muted); }
-.title-in { display: block; width: 100%; padding: 18px 20px 4px; background: none; border: 0; font-size: 1.2rem; font-weight: 500; line-height: 1.3; letter-spacing: -.01em; resize: none; overflow: hidden; outline: none; }
-.notes-in { display: block; width: 100%; min-height: 2.6em; padding: 2px 20px 18px; background: none; border: 0; resize: none; overflow: hidden; line-height: 1.45; color: var(--ink); outline: none; }
+.title-in { display: block; width: 100%; padding: 4px 0 2px; background: none; border: 0; font-size: 1.5rem; font-weight: 500; line-height: 1.3; letter-spacing: -.01em; resize: none; overflow: hidden; outline: none; }
+.notes-in { display: block; width: 100%; min-height: 2.6em; padding: 2px 0 6px; background: none; border: 0; resize: none; overflow: hidden; line-height: 1.45; color: var(--ink); outline: none; }
 /* Under 16px, an iPhone zooms the page in when the box is tapped. */
 /* ios:cut */@supports (-webkit-touch-callout: none) { /* ios:end */.notes-in { font-size: 1rem; }/* ios:cut */ }/* ios:end */
-.card.text:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+.card.text { border: 0; }
 /* A switch, not a tick box. */
 .switch { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 42px; height: 26px; margin: 0; border-radius: 13px; background: var(--line-strong); cursor: pointer; transition: background .15s; }
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); transition: transform .15s; }
@@ -467,3 +472,5 @@ button.row-hit:not(:disabled):active { background: var(--key-down); }
 @media (prefers-reduced-motion: reduce) { .switch, .switch::after { transition: none; } }
 
 .card:empty { display: none; }
+/* A row that opens a page points the way it goes. */
+.row-v.go::after { margin-top: -3px; transform: rotate(-45deg); }
