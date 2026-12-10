@@ -29,6 +29,7 @@ enum App {
         // Set here, at launch, so Done on a reminder works with the app closed.
         Reminders.register()
         UNUserNotificationCenter.current().delegate = taps
+        StoreUpdate.watch()
     }
 
     static func setUp(_ shell: Shell) {

@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private lateinit var web: WebView
-    private val updates = AppUpdates(this, ::send)
+    private val updates = AppUpdates(this)
     private var page: JavaScriptReplyProxy? = null
     private var pageWantsBack = false
     private var pendingOpen: String? = null
@@ -305,12 +305,11 @@ class MainActivity : ComponentActivity() {
                     runOnUiThread {
                         if (isDestroyed) return@runOnUiThread
                         page = reply
-                        send(JSONObject().put("type", "info").put("version", BuildConfig.VERSION_NAME).put("updates", BuildConfig.SELF_UPDATER).put("askExact", BuildConfig.ASK_EXACT_ALARM))
+                        send(JSONObject().put("type", "info").put("version", BuildConfig.VERSION_NAME).put("askExact", BuildConfig.ASK_EXACT_ALARM))
                         send(state)
                         sendActions()
                         sendHealth()
                         sendPendingOpen()
-                        updates.onPageReady()
                     }
                 }
             }
@@ -341,8 +340,6 @@ class MainActivity : ComponentActivity() {
             }
             "askNotifications" -> if (Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
             "openSettings" -> openSettingsFor(msg.optString("what"))
-            "checkUpdate" -> updates.checkNow()
-            "installUpdate" -> updates.installPending()
         }
     }
 

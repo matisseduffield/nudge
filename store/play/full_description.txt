@@ -1,0 +1,15 @@
+Nudge is a to-do list that reminds you. See what's due in Today, what's next in Upcoming, and everything else in your lists.
+
+Type a task the way you'd say it, like: Call mum tomorrow 5pm #home. Nudge picks out the day, the time and the list, and shows you what it found before you add it.
+
+A task can have notes, steps, a priority and a repeat: daily, on weekdays, weekly, on certain days, every two weeks, monthly, every three months or yearly, with an end date if you want one.
+
+A task can have several reminders, from a week before to the minute it's due, or on a date and time you pick. They ring with the app closed and come back after a restart. Tick a task off or snooze it from the notification. Keep nudging repeats a reminder every 5, 15 or 30 minutes or every hour until the task is done.
+
+Ring like a call is for the urgent ones. It's off unless you turn it on for a task. When that task is due, it rings on the alarm volume and takes over your screen, and it comes back every 5 minutes until you deal with it. It needs two Android settings, Show over other apps and Full-screen alarms, and Nudge opens them for you. Without them it rings as a notification.
+
+To ring at the exact minute, Nudge also needs Alarms & reminders turned on. Without it, reminders still ring, but they can be late.
+
+There's also a morning summary and a home-screen widget of what's due today.
+
+Your tasks stay on your phone. There's no account and there are no ads.

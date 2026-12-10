@@ -1,0 +1,10 @@
+Nudge has no accounts, no sign-in and no server. Tasks stay on the phone.
+
+To try it:
+1. Type a task in the box at the bottom, for example: Call mum tomorrow 5pm #home. A line above the box shows what was picked out (Tomorrow, 5pm, Home). Tap + to add it.
+2. Nudge asks once to allow notifications when a task first has a reminder. Allow them.
+3. Tap a task to open it: date, time, repeat, reminders (Add a reminder), Keep nudging, list, priority and steps. Changes save as you go.
+4. Add a task for a few minutes from now, leave the app, and the reminder arrives as a notification with Done, 10 min and 1 hour buttons.
+5. Upcoming shows the next days; Lists shows each list. The three dots at the top right open Settings (morning summary, 24-hour time) and About.
+
+Once a day the app asks the App Store's public lookup whether a newer version is out, sending only the app's bundle id, and offers the App Store page if so. Nothing else leaves the phone.

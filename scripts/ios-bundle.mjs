@@ -59,7 +59,7 @@ export const FORBIDDEN = [
   [/(?<!interactive-)widget/i, 'the home screen widget'],   // interactive-widget is a word of the viewport tag
   [/askExact|shouldAskExact|exactBlocker|exactAsk|exactGo|exactLater|askedExact|health\.exact|Exact alarms|Ring on time|ring late|Alarms &amp; reminders|alarms and reminders/, 'Android\'s exact alarm setting'],
   [/battery|fullScreen|full-screen|fullscreen|overlay|over other apps|lock screen/i, 'Android\'s other alarm settings'],
-  [/\bloud\b|fLoud|LOUD_NAG|loudBlocker|ensureRing|like a call|Takes over the screen/i, 'ringing like a call'],
+  [/\bloud\b|fLoud|LOUD_NAG|loudBlocker|ensureRing|like a call|Takes over the screen|Fills the screen/i, 'ringing like a call'],
   [/\bnudging\(|\bnudging = |Alarms\.keep|AlarmPlan/, 'the Android app\'s endless nudging, or its classes by name'],
   [/tellBack|type: 'back'|focusAdd|nudgeFlush/, 'messages and hooks only the Android app uses'],
   [/nudgePlatform|data-platform|dataset\.platform|\bios\b/i, 'a platform switch, or the platform named'],

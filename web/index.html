@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1024 1024%22><defs><filter id=%22s%22 x=%22-50%25%22 y=%22-150%25%22 width=%22200%25%22 height=%22400%25%22><feGaussianBlur stdDeviation=%2222%22/></filter></defs><rect width=%221024%22 height=%221024%22 rx=%22241.78%22 fill=%22%233E1319%22/><ellipse cx=%22500%22 cy=%22868%22 rx=%22250%22 ry=%2222%22 fill=%22%23000%22 opacity=%22.45%22 filter=%22url(%23s)%22/><g transform=%22translate(470 610) rotate(-24) scale(1.14)%22><path d=%22M151.6 -186.5 A204 204 0 0 1 202.9 -28.7%22 fill=%22none%22 stroke=%22%23ECECEE%22 stroke-width=%2242%22 stroke-linecap=%22round%22 opacity=%220.85%22/><rect x=%22-31%22 y=%22-430%22 width=%2262%22 height=%22250%22 rx=%2231%22 fill=%22%23F3C9A8%22/><rect x=%222%22 y=%22-400%22 width=%2229%22 height=%22220%22 fill=%22%23DDAE8B%22/><path d=%22M-122 -84 C-122 -152 -68 -204 0 -204 C68 -204 122 -152 122 -84 C122 24 152 98 222 178 A222 44 0 0 1 -222 178 C-152 98 -122 24 -122 -84 Z%22 fill=%22%23FF6A48%22/><path d=%22M34 -199.47 C85.15 -185.43 122 -140.17 122 -84 C122 24 152 98 222 178 L34 178 Z%22 fill=%22%23DE4D2E%22/><ellipse cx=%220%22 cy=%22178%22 rx=%22222%22 ry=%2244%22 fill=%22%23A5321C%22/><g transform=%22translate(58 214)%22><circle r=%2258%22 fill=%22%23ECECEE%22/><path d=%22M50.47 -28.59 A58 58 0 0 1 -24.47 52.59 A58 58 0 0 1 50.47 -28.59 Z%22 fill=%22%23D2D2D6%22/></g></g></svg>">
 <!-- ios:end -->
 <link rel="preload" href="fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <div class="app">
@@ -33,10 +33,6 @@
     <!-- More: Settings and About -->
     <div class="menu" id="menu" role="menu" hidden>
       <button class="menu-row" id="settingsBtn" type="button" role="menuitem"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.9 19.9 7.45v9.1L12 21.1l-7.9-4.55v-9.1z"/><circle cx="12" cy="12" r="3"/></svg><span>Settings</span></button>
-      <!-- ios:cut -->
-      <!-- An update is waiting: this row says so, and takes About's place -->
-      <button class="menu-row" id="version" type="button" role="menuitem" data-state="available" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.7" r=".5" fill="currentColor"/></svg><span>Update available</span></button>
-      <!-- ios:end -->
       <button class="menu-row" id="aboutBtn" type="button" role="menuitem"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.7" r=".5" fill="currentColor"/></svg><span>About</span></button>
     </div>
     <div class="modes">
@@ -48,25 +44,6 @@
       <p class="meta" id="meta"></p>
     </div>
   </header>
-
-  <!-- ios:cut -->
-  <section class="update" id="updateCard" aria-label="App update" hidden>
-    <div>
-      <p class="update-title" id="updateTitle">Update available</p>
-      <p class="update-sub" id="updateSub"></p>
-    </div>
-    <ul class="update-notes" id="updateNotes" hidden></ul>
-    <p class="update-msg" id="updateMsg" hidden></p>
-    <div class="update-progress" id="updateProgress" hidden>
-      <div class="update-track"><span id="updateBar"></span></div>
-      <span class="update-pct" id="updatePct">0%</span>
-    </div>
-    <div class="actions" id="updateActions">
-      <button class="btn" id="updateLater" type="button">Not now</button>
-      <button class="btn primary" id="updateGo" type="button">Update</button>
-    </div>
-  </section>
-  <!-- ios:end -->
 
   <button class="warn" id="warn" type="button" hidden></button>
   <main class="view" id="view"></main>
@@ -147,7 +124,7 @@
         </select><button class="row-hit" type="button" data-pick="fAddReminder" data-pick-action aria-haspopup="menu" aria-expanded="false" aria-controls="pickMenu"><span class="row-k">Add a reminder</span><span class="row-v chev" aria-hidden="true"></span></button></div>
       <div class="row" id="fCustomRow" hidden><label class="row-hit"><span class="row-k">Date and time</span><span class="row-v" aria-hidden="true">Pick</span><input class="over" id="fCustom" type="datetime-local" aria-label="Reminder date and time"></label></div>
       <!-- ios:cut -->
-      <label class="row tall"><span class="row-k"><b>Ring like a call</b><small>Takes over the screen until you deal with it.</small></span><input class="switch" id="fLoud" type="checkbox" role="switch"></label>
+      <label class="row tall"><span class="row-k"><b>Ring like a call</b><small>Fills the screen until you deal with it.</small></span><input class="switch" id="fLoud" type="checkbox" role="switch"></label>
       <!-- ios:end -->
       <div class="row">
         <select id="fNag" aria-label="Keep nudging until done" hidden><option value="0">Off</option><option value="5">Every 5 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option></select><button class="row-hit" type="button" data-pick="fNag" aria-haspopup="menu" aria-expanded="false" aria-controls="pickMenu"><span class="row-k">Keep nudging</span><span class="row-v chev" id="vNag"></span></button></div>
@@ -209,9 +186,6 @@
       <p class="label">Deleted</p>
       <div class="card" id="trash"></div>
     </div>
-    <div class="group">
-      <div class="card"><button class="row tall" type="button" id="aboutRow"><svg width="30" height="30" viewBox="0 0 1024 1024" aria-hidden="true"><defs><filter id="logoShadeB" x="-50%" y="-150%" width="200%" height="400%"><feGaussianBlur stdDeviation="22"/></filter></defs><rect width="1024" height="1024" rx="241.78" fill="#3E1319"/><ellipse cx="500" cy="868" rx="250" ry="22" fill="#000" opacity=".45" filter="url(#logoShadeB)"/><g transform="translate(470 610) rotate(-24) scale(1.14)"><path d="M151.6 -186.5 A204 204 0 0 1 202.9 -28.7" fill="none" stroke="#ECECEE" stroke-width="42" stroke-linecap="round" opacity="0.85"/><rect x="-31" y="-430" width="62" height="250" rx="31" fill="#F3C9A8"/><rect x="2" y="-400" width="29" height="220" fill="#DDAE8B"/><path d="M-122 -84 C-122 -152 -68 -204 0 -204 C68 -204 122 -152 122 -84 C122 24 152 98 222 178 A222 44 0 0 1 -222 178 C-152 98 -122 24 -122 -84 Z" fill="#FF6A48"/><path d="M34 -199.47 C85.15 -185.43 122 -140.17 122 -84 C122 24 152 98 222 178 L34 178 Z" fill="#DE4D2E"/><ellipse cx="0" cy="178" rx="222" ry="44" fill="#A5321C"/><g transform="translate(58 214)"><circle r="58" fill="#ECECEE"/><path d="M50.47 -28.59 A58 58 0 0 1 -24.47 52.59 A58 58 0 0 1 50.47 -28.59 Z" fill="#D2D2D6"/></g></g></svg><span class="row-k"><b>Nudge</b><small>About, privacy and contact</small></span><span class="row-v" id="aboutRowV"></span></button></div>
-    </div>
   </div>
 </dialog>
 
@@ -229,9 +203,6 @@
       </div>
       <div class="about-links">
         <p class="about-row" id="aboutVer" hidden></p>
-        <!-- ios:cut -->
-        <div id="aboutApp" hidden><button class="about-row" type="button" id="aboutCheck"><span>Check for updates</span><span id="aboutNote" aria-live="polite"></span></button></div>
-        <!-- ios:end -->
       </div>
       <div class="about-links">
         <a href="mailto:support@teloone.au?subject=Nudge" class="about-row"><span>Contact support<small>support@teloone.au</small></span></a>
@@ -267,6 +238,6 @@
 <div class="menu pick" id="pickMenu" role="menu" hidden></div>
 
 <script src="lib.js?v=7"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>

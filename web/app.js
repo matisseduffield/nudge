@@ -1210,62 +1210,6 @@
   document.addEventListener('keydown', e => { if (e.key === 'Tab' || e.key.startsWith('Arrow')) document.documentElement.classList.add('kbd'); }, true);
   document.addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'), true);
 
-  /* ios:cut */
-  // selfUpdates is off until the app says otherwise: Play builds update through
-  // the store, so there About has no row to check for one.
-  let selfUpdates = false, updateReady = false, versionTimer = 0, updateVersion = '', updateSize = 0;
-  // The top right only speaks when an update is waiting.
-  /* ios:end */
-  // About sits at the foot of Settings, with the app's version beside it.
-  let appVersion = '';
-  function showLabel() {
-    /* ios:cut */
-    $('version').hidden = !updateReady;
-    /* ios:end */
-    $('aboutRowV').textContent = /* ios:cut */updateReady ? 'Update available' : /* ios:end */appVersion;
-    /* ios:cut */
-    $('aboutRowV').classList.toggle('new', updateReady);
-    if (updateReady) showNote('Available');
-    /* ios:end */
-  }
-  /* ios:cut */
-  function showNote(text) {
-    clearTimeout(versionTimer);
-    $('aboutNote').textContent = text;
-  }
-  function showUpdate(m) {
-    const setShown = (id, on) => { $(id).hidden = !on; };
-    $('updateCard').hidden = false;
-    if (m.state === 'available') {
-      updateVersion = m.version || updateVersion;
-      updateSize = m.size > 0 ? m.size : updateSize;
-      const notes = Array.isArray(m.notes) ? m.notes.filter(n => typeof n === 'string' && n).slice(0, 5) : [];
-      $('updateNotes').replaceChildren(...notes.map(n => el('li', '', n)));
-    }
-    const v = {
-      available: { title: 'Update available', msg: '', actions: true, progress: false, go: 'Update' },
-      downloading: { title: 'Downloading update', msg: '', actions: false, progress: true },
-      installing: { title: 'Installing update', actions: false, progress: false, msg: 'Confirm on the next screen. The first time, allow installs from Nudge, then go back.' },
-      failed: { title: 'Update didn’t finish', msg: m.message || 'Something went wrong. Try again.', actions: true, progress: false, go: 'Try again' },
-    }[m.state];
-    if (!v) return;
-    // What's new and its size help decide; once it's under way they're just in the way.
-    setShown('updateSub', m.state === 'available');
-    setShown('updateNotes', m.state === 'available' && $('updateNotes').childElementCount > 0);
-    $('updateTitle').textContent = v.title;
-    $('updateSub').textContent = [`Nudge ${updateVersion}`, updateSize ? `${(updateSize / 1e6).toFixed(1)} MB` : ''].filter(Boolean).join(' · ');
-    $('updateMsg').textContent = v.msg;
-    setShown('updateMsg', !!v.msg);
-    setShown('updateActions', v.actions);
-    setShown('updateProgress', v.progress);
-    if (v.go) $('updateGo').textContent = v.go;
-    if (v.progress) {
-      const p = m.state === 'installing' ? 100 : Math.round(Math.max(0, Math.min(1, m.progress || 0)) * 100);
-      $('updateBar').style.width = p + '%';
-      $('updatePct').textContent = p + '%';
-    }
-  }
-  /* ios:end */
   function takeActions(actions) {
     if (!Array.isArray(actions) || !actions.length) return;
     state = L.applyActions(state, actions, now());
@@ -1299,41 +1243,17 @@
       /* ios:end */
       } else if (m.type === 'info') {
         /* ios:cut */
-        selfUpdates = m.updates === true;
         askExact = m.askExact === true;
         /* ios:end */
-        appVersion = m.version || '';
         // A row of About's list: the word at the left, the number at the right.
         $('aboutVer').replaceChildren(el('span', '', 'Version'), el('span', '', m.version || ''));
         $('aboutVer').hidden = !m.version;
-        /* ios:cut */
-        $('aboutApp').hidden = !selfUpdates;
-        /* ios:end */
-        showLabel();
-      /* ios:cut */
-      } else if (m.type === 'updateStatus' && selfUpdates) {
-        if (m.state === 'available') { updateReady = true; return showLabel(); }
-        showNote(m.state === 'latest' ? 'Up to date' : 'Couldn’t check');
-        versionTimer = setTimeout(() => showNote(''), 4000);
-      } else if (m.type === 'update' && selfUpdates) {
-        if (m.state === 'available') { updateReady = true; showLabel(); }
-        showUpdate(m);
-      /* ios:end */
       }
     };
-    /* ios:cut */
-    $('updateGo').addEventListener('click', () => { showUpdate({ state: 'downloading', progress: 0 }); toApp({ type: 'installUpdate' }); });
-    $('updateLater').addEventListener('click', () => { $('updateCard').hidden = true; });
-    $('aboutCheck').addEventListener('click', () => {
-      if (updateReady) { $('aboutPage').close(); $('updateCard').hidden = false; return; }
-      showNote('Checking…');
-      toApp({ type: 'checkUpdate' });
-    });
+  /* ios:cut */
   }
-  $('version').addEventListener('click', () => show('aboutPage'));
   /* ios:end */
   $('aboutBtn').addEventListener('click', () => show('aboutPage'));
-  $('aboutRow').addEventListener('click', () => show('aboutPage'));
 
   // ---- More: the menu under the three dots ----
   const menu = $('menu');
